@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hadirchat"
+version = "0.1.0"
+description = "Official Python SDK for the Hadir Chat API v1 (commerce and messaging): signing, safe retries, webhook verification."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = []
+keywords = ["hadir", "hadir chat", "whatsapp", "commerce", "api", "sdk"]
+
+[project.urls]
+Homepage = "https://hadir.chat/en/developers/sdks"
+Repository = "https://github.com/alaa-hany-elsaid/hadir-python"
+Issues = "https://github.com/alaa-hany-elsaid/hadir-python/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
