@@ -2,7 +2,7 @@
 
 Official Python SDK for the [Hadir Chat API v1](https://hadir.chat/en/developers): commerce (your own store or system)
 and messaging (automation). It signs every request, retries writes safely with the same `Idempotency-Key`, and verifies
-the callbacks and events Hadir sends you. Standard library only (Python 3.9+); typed with `TypedDict` models.
+the callbacks and events Hadir sends you. Standard library only (Python 3.10+); typed with `TypedDict` models.
 
 - Docs: <https://hadir.chat/en/developers> (Arabic: <https://hadir.chat/ar/developers>)
 - Contract: `spec/hadir-v1.openapi.yaml` (the frozen `api-v1` contract; methods and models are generated from it)

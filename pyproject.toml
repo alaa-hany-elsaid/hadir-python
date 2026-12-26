@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Official Python SDK for the Hadir Chat API v1 (commerce and messaging): signing, safe retries, webhook verification."
 readme = "README.md"
 license = { text = "MIT" }
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = []
 keywords = ["hadir", "hadir chat", "whatsapp", "commerce", "api", "sdk"]
 
