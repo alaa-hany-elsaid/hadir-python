@@ -10,7 +10,7 @@ from typing import Any, Callable, Dict, Optional, Tuple
 from .errors import HadirError
 from .signer import sign_request
 
-VERSION = "0.1.1"
+VERSION = "0.2.0"
 BASE_URL = "https://app.hadir.chat"
 
 # transport(method, url, headers, body_bytes, timeout) -> (status, headers, body_bytes)

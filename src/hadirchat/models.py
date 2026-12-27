@@ -29,7 +29,7 @@ Contact = TypedDict("Contact", {"id": int, "name": Optional[str], "phone": Optio
 
 Conversation = TypedDict("Conversation", {"id": int, "inbox_id": int, "channel": str, "status": str, "contact_id": int, "assignee_id": Optional[int], "team_id": Optional[int], "labels": List[str], "created_at": str, "last_activity_at": str}, total=False)
 
-Message = TypedDict("Message", {"id": int, "conversation_id": int, "type": str, "status": str, "created_at": str}, total=False)
+Message = TypedDict("Message", {"id": int, "conversation_id": int, "type": str, "status": str, "created_at": str, "channel_used": str, "fallback_reason": Optional[str]}, total=False)
 
 Deal = TypedDict("Deal", {"id": int, "title": str, "status": str, "pipeline_id": int, "stage_id": int, "value_minor": int, "currency": str, "contact_id": int, "owner_id": Optional[int], "created_at": str}, total=False)
 
@@ -53,8 +53,22 @@ EventDealStage = Dict[str, Any]
 
 EventStoreOrder = Dict[str, Any]
 
+EventDeliveryFallback = Dict[str, Any]
+
 CallbackOrderStatus = Dict[str, Any]
 
 CallbackNote = Dict[str, Any]
 
 CallbackRecoverySent = Dict[str, Any]
+
+TransferMessageState = Dict[str, Any]
+
+Trust = Dict[str, Any]
+
+TransferMessage = TypedDict("TransferMessage", {"id": int, "received_at": str, "sender": str, "sender_name": Optional[str], "merchant_phone": Optional[str], "state": "TransferMessageState", "direction": Optional[str], "sender_id": Optional[int], "sender_trust": Any, "sender_kind": Optional[str], "device_id": Optional[int], "device_name": Optional[str], "device_trust": Any, "amount": Optional[str], "currency": Optional[str], "paid_at": Optional[str], "reference": Optional[str], "counterparty": Optional[str], "via": Optional[str], "fields_source": Dict[str, Any], "signals": List[str], "candidates_count": int, "payment_receipt_id": Optional[int], "order_reference": Optional[str], "conversation_id": Optional[int], "confirmed_by": Optional[str], "confirmed_at": Optional[str], "duplicate_of_id": Optional[int], "text_kept": bool}, total=False)
+
+TransferMessageDetail = Dict[str, Any]
+
+TransferSender = TypedDict("TransferSender", {"id": int, "sender": str, "name": Optional[str], "kind": str, "trust": "Trust", "messages_count": int, "first_seen_at": str, "last_seen_at": str, "trust_changed_at": Optional[str], "trust_changed_by": Optional[str], "method": Optional[str]}, total=False)
+
+TransferDevice = TypedDict("TransferDevice", {"id": int, "device_key": str, "name": Optional[str], "trust": "Trust", "messages_count": int, "first_seen_at": str, "last_seen_at": str, "trust_changed_at": Optional[str], "trust_changed_by": Optional[str]}, total=False)
