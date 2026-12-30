@@ -37,7 +37,7 @@ class Commerce:
         return self._client.request("GET", f"/commerce/carts/{quote(str(id), safe='')}", None, None)
 
     def put_cart(self, id: Union[str, int], body: Dict[str, Any], idempotency_key: Optional[str] = None) -> Dict[str, Any]:
-        """An abandoned cart, with the customer's consent to a reminder. PUT /api/v1/hadir/commerce/carts/{id}"""
+        """An abandoned cart. PUT /api/v1/hadir/commerce/carts/{id}"""
         return self._client.request("PUT", f"/commerce/carts/{quote(str(id), safe='')}", body, None, idempotency_key)
 
     def cart_recovered(self, id: Union[str, int], body: Dict[str, Any], idempotency_key: Optional[str] = None) -> Dict[str, Any]:
