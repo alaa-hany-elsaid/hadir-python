@@ -59,6 +59,9 @@ for path, item in spec["paths"].items():
         if m in item:
             groups.setdefault(item[m].get("tags", ["other"])[0], []).append((m.upper(), path, item[m]))
 
+# Operations that had no body at this SDK's first release and later gained an OPTIONAL one: the body goes last, as an optional argument, so every call written before still works. Never shrink this list.
+GAINED_OPTIONAL_BODY = {"commercePing"}
+
 for tag, ops in groups.items():
     cls = tag.capitalize()
     body = ""
@@ -66,7 +69,8 @@ for tag, ops in groups.items():
         params = re.findall(r"\{(\w+)\}", path)
         args = ["self"] + [f"{snake(p)}: Union[str, int]" for p in params]
         has_body = "requestBody" in op
-        if has_body:
+        late_body = has_body and op["operationId"] in GAINED_OPTIONAL_BODY
+        if has_body and not late_body:
             args.append("body: Dict[str, Any]")
         query = [resolve(p) for p in op.get("parameters", []) if resolve(p).get("in") == "query"]
         for q in query:
@@ -74,6 +78,8 @@ for tag, ops in groups.items():
         write = method in ("POST", "PUT", "PATCH")
         if write:
             args.append("idempotency_key: Optional[str] = None")
+        if late_body:
+            args.append("body: Optional[Dict[str, Any]] = None")
         path_expr = 'f"' + re.sub(r"\{(\w+)\}", lambda x: "{quote(str(" + snake(x.group(1)) + "), safe='')}", path) + '"'
         qdict = "{" + ", ".join(f'"{q["name"]}": {snake(q["name"])}' for q in query) + "}"
         call = f"self._client.request(\"{method}\", {path_expr}, {'body' if has_body else 'None'}, {qdict if query else 'None'}"
