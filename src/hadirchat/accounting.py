@@ -48,6 +48,6 @@ class Accounting:
         """Documents changed since a time, oldest change first (capability changes: Odoo and ERPNext). GET /api/v1/hadir/accounting/connections/{connection_id}/changes/{kind}"""
         return self._client.request("GET", f"/accounting/connections/{quote(str(connection_id), safe='')}/changes/{quote(str(kind), safe='')}", None, {"since": since, "offset": offset, "limit": limit})
 
-    def list_accounting_events(self, connection_id: Union[str, int], after: Optional[int] = None, limit: Optional[int] = None) -> Dict[str, Any]:
+    def list_accounting_events(self, connection_id: Union[str, int], after: Optional[int] = None, limit: Optional[int] = None, latest: Optional[int] = None) -> Dict[str, Any]:
         """The connection's events (invoice.*, payment.*), oldest first, in the webhook shape. GET /api/v1/hadir/accounting/connections/{connection_id}/events"""
-        return self._client.request("GET", f"/accounting/connections/{quote(str(connection_id), safe='')}/events", None, {"after": after, "limit": limit})
+        return self._client.request("GET", f"/accounting/connections/{quote(str(connection_id), safe='')}/events", None, {"after": after, "limit": limit, "latest": latest})

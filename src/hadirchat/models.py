@@ -95,4 +95,6 @@ AccountingPayment = TypedDict("AccountingPayment", {"id": str, "number": Optiona
 
 AccountingCreditNote = TypedDict("AccountingCreditNote", {"id": str, "number": Optional[str], "invoice_id": Optional[str], "status": str, "customer_id": Optional[str], "total": "AccountingMoney", "issued_on": Optional[str]}, total=False)
 
+AccountingInvoiceAfterPayment = TypedDict("AccountingInvoiceAfterPayment", {"id": str, "status": str, "amount_due": "AccountingMoney"}, total=False)
+
 AccountingPaymentRecorded = TypedDict("AccountingPaymentRecorded", {"id": str, "number": Optional[str], "duplicate": bool}, total=False)
