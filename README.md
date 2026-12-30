@@ -33,6 +33,24 @@ hadir.commerce.put_order("A-1001", {
 hadir.messaging.send_message({"conversation_id": 1842, "text": "أهلًا سارة، طلبك خرج للتوصيل اليوم."})
 ```
 
+## Accounting
+
+Read invoices, balances and payments from the accounting systems connected to Hadir (Odoo, ERPNext, Daftra, Qoyod, Zoho Books) with an **accounting** key, and record a payment on an invoice with a write key. **Writes work for Odoo and ERPNext only, for now.**
+
+```python
+connections = hadir.accounting.list_accounting_connections()["connections"]
+odoo = next(c for c in connections if c["system"] == "odoo")
+customer = hadir.accounting.find_accounting_customers(odoo["id"], phone="+966555000111")["customers"][0]
+balance = hadir.accounting.get_accounting_balance(odoo["id"], customer["id"])["balance"]
+
+# Always pass your own idempotency key for a payment, and reuse it on a retry:
+# a 503 system_unavailable means it may have been written.
+hadir.accounting.record_accounting_payment(odoo["id"], "INV/2026/00013",
+    {"amount_minor": 35000, "currency": "SAR", "reference": "FT2612300001"}, "bank-FT2612300001")
+```
+
+Docs: <https://hadir.chat/en/developers/accounting>
+
 ## Errors
 
 Refusals raise `HadirError`. Branch on `e.code` (`validation_failed`, `outside_window`, `template_daily_cap`, …);
@@ -56,7 +74,7 @@ event = construct_event(request.get_data(), request.headers.get("X-Hadir-Timesta
 
 ## بالعربية
 
-مكتبة رسمية لواجهة حاضر البرمجية (الإصدار الأول): التجارة (متجرك أو نظامك الخاص) والمراسلة (الأتمتة). توقّع كل استدعاء،
+مكتبة رسمية لواجهة حاضر البرمجية (الإصدار الأول): التجارة (متجرك أو نظامك الخاص) والمراسلة (الأتمتة) والمحاسبة (الفواتير والأرصدة والدفعات؛ الكتابة حاليًا في Odoo وERPNext فقط). توقّع كل استدعاء،
 وتعيد محاولة عمليات الكتابة بأمان بقيمة `Idempotency-Key` نفسها، وتتحقق من الإشعارات الراجعة والأحداث التي يرسلها حاضر.
 
 - التوثيق بالعربية: <https://hadir.chat/ar/developers>

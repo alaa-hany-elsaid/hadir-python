@@ -12,9 +12,9 @@ class Commerce:
     def __init__(self, client: "Hadir") -> None:
         self._client = client
 
-    def commerce_ping(self, idempotency_key: Optional[str] = None) -> Dict[str, Any]:
+    def commerce_ping(self, body: Dict[str, Any], idempotency_key: Optional[str] = None) -> Dict[str, Any]:
         """Check the key, the store and the clock. POST /api/v1/hadir/commerce/ping"""
-        return self._client.request("POST", f"/commerce/ping", None, None, idempotency_key)
+        return self._client.request("POST", f"/commerce/ping", body, None, idempotency_key)
 
     def commerce_statuses(self) -> Dict[str, Any]:
         """The unified statuses and the store's codes mapped to each. GET /api/v1/hadir/commerce/statuses"""

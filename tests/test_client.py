@@ -62,6 +62,24 @@ class ClientTest(unittest.TestCase):
         self.assertEqual(ctx.exception.details, {"conversation_id": 1842})
         self.assertEqual(len(t.calls), 1)
 
+    def test_accounting_payment_signed_under_accounting_with_callers_key(self):
+        t = FakeTransport([(201, {}, b'{"payment":{"id":"PBNK1/2026/00004","duplicate":false}}')])
+        answer = Hadir("hdr_test_key", "test-secret", transport=t).accounting.record_accounting_payment(
+            7, "INV/2026/00013", {"amount_minor": 35000, "currency": "SAR", "reference": "FT1"}, "bank-FT1")
+        method, url, headers, body = t.calls[0]
+        path = "/api/v1/hadir/accounting/connections/7/invoices/INV%2F2026%2F00013/payments"
+        self.assertTrue(url.endswith(path))
+        self.assertEqual(headers["Idempotency-Key"], "bank-FT1")
+        raw = body.decode() if isinstance(body, bytes) else body
+        self.assertEqual(headers["X-Hadir-Signature"], hm("test-secret", f'{headers["X-Hadir-Timestamp"]}.POST.{path}.{raw}'))
+        self.assertFalse(answer["payment"]["duplicate"])
+
+    def test_accounting_customer_search_sends_one_filter(self):
+        t = FakeTransport([(200, {}, b'{"customers":[]}')])
+        Hadir("k", "s", transport=t).accounting.find_accounting_customers(7, phone="+966500000009")
+        self.assertIn("?phone=%2B966500000009", t.calls[0][1])
+        self.assertNotIn("email", t.calls[0][1])
+
     def test_webhook_verification(self):
         body = '{"event":"order.cod_confirmed","data":{"note":"تم"}}'
         ts = str(int(time.time()))
