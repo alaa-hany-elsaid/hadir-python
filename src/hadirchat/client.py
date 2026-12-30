@@ -38,6 +38,7 @@ class Hadir:
                  clock: Callable[[], int] = lambda: int(time.time())) -> None:
         from .commerce import Commerce
         from .messaging import Messaging
+        from .accounting import Accounting
 
         self._key, self._secret = key, secret
         self._base_url = base_url.rstrip("/")
@@ -46,6 +47,8 @@ class Hadir:
         self._sleep, self._clock = sleep, clock
         self.commerce = Commerce(self)
         self.messaging = Messaging(self)
+        #: Invoices, balances and payments from the connected accounting systems; writes work for Odoo and ERPNext only.
+        self.accounting = Accounting(self)
 
     def request(self, method: str, path: str, body: Any = None, query: Optional[Dict[str, Any]] = None,
                 idempotency_key: Optional[str] = None) -> Dict[str, Any]:

@@ -7,7 +7,7 @@ if TYPE_CHECKING:
 
 
 class Messaging:
-    """The messaging part of the Hadir API v1 (16 endpoints)."""
+    """The messaging part of the Hadir API v1 (23 endpoints)."""
 
     def __init__(self, client: "Hadir") -> None:
         self._client = client
@@ -20,8 +20,12 @@ class Messaging:
         """Send a message or a WhatsApp template. POST /api/v1/hadir/messaging/messages"""
         return self._client.request("POST", f"/messaging/messages", body, None, idempotency_key)
 
+    def find_contacts(self, phone: Optional[str] = None, email: Optional[str] = None) -> Dict[str, Any]:
+        """(since 1.3.0) Find contacts by exact phone and/or email. GET /api/v1/hadir/messaging/contacts"""
+        return self._client.request("GET", f"/messaging/contacts", None, {"phone": phone, "email": email})
+
     def upsert_contact(self, body: Dict[str, Any], idempotency_key: Optional[str] = None) -> Dict[str, Any]:
-        """Create a contact, or update the one with the same phone, email or identifier. POST /api/v1/hadir/messaging/contacts"""
+        """Create a contact, or complete the one with the same phone, email or identifier. POST /api/v1/hadir/messaging/contacts"""
         return self._client.request("POST", f"/messaging/contacts", body, None, idempotency_key)
 
     def update_contact(self, id: Union[str, int], body: Dict[str, Any], idempotency_key: Optional[str] = None) -> Dict[str, Any]:
@@ -31,6 +35,10 @@ class Messaging:
     def conversation_labels(self, id: Union[str, int], body: Dict[str, Any], idempotency_key: Optional[str] = None) -> Dict[str, Any]:
         """Add or remove labels (labels must exist in the workspace). POST /api/v1/hadir/messaging/conversations/{id}/labels"""
         return self._client.request("POST", f"/messaging/conversations/{quote(str(id), safe='')}/labels", body, None, idempotency_key)
+
+    def add_private_note(self, id: Union[str, int], body: Dict[str, Any], idempotency_key: Optional[str] = None) -> Dict[str, Any]:
+        """Add a private note to a conversation (seen by the team only, never sent to the customer; since 1.4.0). POST /api/v1/hadir/messaging/conversations/{id}/notes"""
+        return self._client.request("POST", f"/messaging/conversations/{quote(str(id), safe='')}/notes", body, None, idempotency_key)
 
     def assign_conversation(self, id: Union[str, int], body: Dict[str, Any], idempotency_key: Optional[str] = None) -> Dict[str, Any]:
         """Assign to an agent of the inbox and/or a team (null unassigns). POST /api/v1/hadir/messaging/conversations/{id}/assignment"""
@@ -75,3 +83,23 @@ class Messaging:
     def unsubscribe_webhook(self, id: Union[str, int]) -> Dict[str, Any]:
         """Remove a subscription. DELETE /api/v1/hadir/messaging/webhooks/{id}"""
         return self._client.request("DELETE", f"/messaging/webhooks/{quote(str(id), safe='')}", None, None)
+
+    def recent_events(self, event: Optional["EventName"] = None, limit: Optional[int] = None) -> Dict[str, Any]:
+        """(since 1.3.0) The latest events of one type, newest first, for polling triggers. GET /api/v1/hadir/messaging/events/recent"""
+        return self._client.request("GET", f"/messaging/events/recent", None, {"event": event, "limit": limit})
+
+    def list_transfer_messages(self, state: Optional["TransferMessageState"] = None, sender_id: Optional[int] = None, device_id: Optional[int] = None, since: Optional[str] = None, before_id: Optional[int] = None, limit: Optional[int] = None) -> Dict[str, Any]:
+        """The transfer messages the merchant's phones forwarded, newest first (needs «رسائل التحويلات» in the plan). GET /api/v1/hadir/messaging/transfer_messages"""
+        return self._client.request("GET", f"/messaging/transfer_messages", None, {"state": state, "sender_id": sender_id, "device_id": device_id, "since": since, "before_id": before_id, "limit": limit})
+
+    def get_transfer_message(self, id: Union[str, int]) -> Dict[str, Any]:
+        """One transfer message with its text (while kept), each step and the candidate orders. GET /api/v1/hadir/messaging/transfer_messages/{id}"""
+        return self._client.request("GET", f"/messaging/transfer_messages/{quote(str(id), safe='')}", None, None)
+
+    def list_transfer_senders(self) -> Dict[str, Any]:
+        """The senders of transfer messages and their trust, newest first. GET /api/v1/hadir/messaging/transfer_senders"""
+        return self._client.request("GET", f"/messaging/transfer_senders", None, None)
+
+    def list_transfer_devices(self) -> Dict[str, Any]:
+        """The phones that forward transfer messages and their trust, newest first. GET /api/v1/hadir/messaging/transfer_devices"""
+        return self._client.request("GET", f"/messaging/transfer_devices", None, None)
