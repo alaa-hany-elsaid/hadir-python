@@ -33,6 +33,26 @@ hadir.commerce.put_order("A-1001", {
 hadir.messaging.send_message({"conversation_id": 1842, "text": "أهلًا سارة، طلبك خرج للتوصيل اليوم."})
 ```
 
+## Automation key or signed key
+
+```python
+# An automation key («مفتاح الأتمتة», Settings → API keys): bearer only, nothing is signed.
+Hadir(os.environ["HADIR_KEY"])
+
+# A messaging, commerce or accounting key with its signing secret: every call is signed.
+Hadir(os.environ["HADIR_KEY"], os.environ["HADIR_SECRET"])
+```
+
+## Fallback send and transfer messages
+
+```python
+# When WhatsApp's 24-hour window is closed and there is no template, ask for another channel.
+hadir.messaging.send_message({"conversation_id": 1842, "text": "طلبك جاهز.", "fallback": True})
+
+# Bank-transfer messages read by Hadir (needs the transfer_messages permission on the key).
+page = hadir.messaging.list_transfer_messages(limit=20)
+```
+
 ## Accounting
 
 Read invoices, balances and payments from the accounting systems connected to Hadir (Odoo, ERPNext, Daftra, Qoyod, Zoho Books) with an **accounting** key, and record a payment on an invoice with a write key. **Writes work for Odoo and ERPNext only, for now.**

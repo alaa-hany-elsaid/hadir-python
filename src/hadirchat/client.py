@@ -10,7 +10,7 @@ from typing import Any, Callable, Dict, Optional, Tuple
 from .errors import HadirError
 from .signer import sign_request
 
-VERSION = "0.1.1"
+VERSION = "0.2.0"
 BASE_URL = "https://app.hadir.chat"
 
 # transport(method, url, headers, body_bytes, timeout) -> (status, headers, body_bytes)
@@ -29,18 +29,24 @@ def _urllib_transport(method: str, url: str, headers: Dict[str, str], body: Opti
 class Hadir:
     """The Hadir API v1 client.
 
-    Every call is signed. Every write carries an Idempotency-Key and is retried on network
-    errors, 409, 429 and 5xx, signed again each time with the SAME key, so a retry never runs twice.
+    With a signing secret every call is signed; with an automation key («مفتاح الأتمتة», bearer
+    only) pass no secret and nothing is signed::
+
+        Hadir("hdr_live_…", "hsk_…")   # a signed key
+        Hadir("hdr_live_…")            # an automation key
+
+    Every write carries an Idempotency-Key and is retried on network errors, 409, 429 and 5xx
+    with the SAME key, so a retry never runs twice.
     """
 
-    def __init__(self, key: str, secret: str, base_url: str = BASE_URL, max_retries: int = 3, timeout: float = 30.0,
+    def __init__(self, key: str, secret: Optional[str] = None, base_url: str = BASE_URL, max_retries: int = 3, timeout: float = 30.0,
                  transport: Optional[Transport] = None, sleep: Callable[[float], None] = time.sleep,
                  clock: Callable[[], int] = lambda: int(time.time())) -> None:
         from .commerce import Commerce
         from .messaging import Messaging
         from .accounting import Accounting
 
-        self._key, self._secret = key, secret
+        self._key, self._secret = key, (secret or None)
         self._base_url = base_url.rstrip("/")
         self._max_retries, self._timeout = max_retries, timeout
         self._transport = transport or _urllib_transport
@@ -52,7 +58,7 @@ class Hadir:
 
     def request(self, method: str, path: str, body: Any = None, query: Optional[Dict[str, Any]] = None,
                 idempotency_key: Optional[str] = None) -> Dict[str, Any]:
-        """One signed call. ``path`` is relative to /api/v1/hadir, e.g. "/commerce/orders/A-1001"."""
+        """One call (signed when the client has a secret). ``path`` is relative to /api/v1/hadir, e.g. "/commerce/orders/A-1001"."""
         method = method.upper()
         q = {k: v for k, v in (query or {}).items() if v is not None}
         full = "/api/v1/hadir" + path + ("?" + urllib.parse.urlencode(q, quote_via=urllib.parse.quote) if q else "")
@@ -66,9 +72,12 @@ class Hadir:
             ts = str(self._clock())
             headers = {
                 "Authorization": f"Bearer {self._key}", "Content-Type": "application/json", "Accept": "application/json",
-                "User-Agent": f"hadir-python/{VERSION}", "X-Hadir-Timestamp": ts,
-                "X-Hadir-Signature": sign_request(self._secret, ts, method, full, raw),
+                "User-Agent": f"hadir-python/{VERSION}",
             }
+            # An automation key is bearer only; every other key signs each attempt.
+            if self._secret:
+                headers["X-Hadir-Timestamp"] = ts
+                headers["X-Hadir-Signature"] = sign_request(self._secret, ts, method, full, raw)
             if key:
                 headers["Idempotency-Key"] = key
             try:

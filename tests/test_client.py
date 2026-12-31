@@ -94,5 +94,23 @@ class ClientTest(unittest.TestCase):
             construct_event(body, ts, "sha256=00", "cb")
 
 
+
+class AutomationKeyTest(unittest.TestCase):
+    """0.2.0: an automation key («مفتاح الأتمتة») is bearer only — no secret, no signature headers."""
+
+    def test_bearer_alone(self):
+        t = FakeTransport([(201, {}, json.dumps({"message": {"id": 1}}).encode())])
+        Hadir("hdr_test_auto", transport=t).messaging.send_message({"conversation_id": 7, "text": "hi"})
+        h = t.calls[0][2]
+        self.assertEqual(h["Authorization"], "Bearer hdr_test_auto")
+        self.assertNotIn("X-Hadir-Signature", h)
+        self.assertNotIn("X-Hadir-Timestamp", h)
+        self.assertIn("Idempotency-Key", h)
+
+    def test_signed_key_still_signs(self):
+        t = FakeTransport([(200, {}, b'{"ok": true}')])
+        Hadir("hdr_test_key", "test-secret", transport=t).messaging.messaging_ping()
+        self.assertRegex(t.calls[0][2]["X-Hadir-Signature"], r"^sha256=[0-9a-f]{64}$")
+
 if __name__ == "__main__":
     unittest.main()
